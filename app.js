@@ -1,10 +1,10 @@
 const STORAGE_KEYS = {
-  users: "schemematch_users_v5",
-  session: "schemematch_session_v5",
-  profile: "schemematch_profile_v5",
-  saved: "schemematch_saved_v5",
-  docs: "schemematch_docs_v5",
-  lang: "schemematch_lang_v5"
+  users: "schemematch_users_v6",
+  session: "schemematch_session_v6",
+  profile: "schemematch_profile_v6",
+  saved: "schemematch_saved_v6",
+  docs: "schemematch_docs_v6",
+  lang: "schemematch_lang_v6"
 };
 
 const T = {
@@ -156,6 +156,9 @@ const ui = {
   maritalStatus: el("maritalStatus"),
   lblOccupation: el("lblOccupation"),
   occupation: el("occupation"),
+  schoolTypeGroup: el("schoolTypeGroup"),
+  lblSchoolType: el("lblSchoolType"),
+  schoolType: el("schoolType"),
   lblIncome: el("lblIncome"),
   income: el("income"),
   lblCategory: el("lblCategory"),
@@ -198,6 +201,11 @@ function toast(msg) {
   toast._t = setTimeout(() => ui.toast.classList.remove("show"), 2500);
 }
 
+function updateStudentFieldVisibility() {
+  const isStudent = ui.occupation.value === "student";
+  ui.schoolTypeGroup.classList.toggle("hidden", !isStudent);
+}
+
 function goScreen(name) {
   ui.screenAuth.classList.add("hidden");
   ui.screenDetails.classList.add("hidden");
@@ -214,6 +222,7 @@ function goScreen(name) {
       ui.userChip.classList.remove("hidden");
     }
     if (name === "details") {
+      updateStudentFieldVisibility();
       ui.screenDetails.classList.remove("hidden");
     } else if (name === "results") {
       ui.screenResults.classList.remove("hidden");
@@ -230,6 +239,7 @@ function getProfile() {
     gender: ui.gender.value,
     maritalStatus: ui.maritalStatus.value,
     occupation: ui.occupation.value,
+    schoolType: ui.schoolType.value,
     income: Number(ui.income.value),
     category: ui.category.value,
     area: ui.area.value
@@ -238,15 +248,20 @@ function getProfile() {
 
 function loadProfile() {
   const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.profile) || "null");
-  if (!saved) return;
+  if (!saved) {
+    updateStudentFieldVisibility();
+    return;
+  }
   ui.profileName.value = saved.name || "";
   ui.age.value = saved.age || "";
   ui.gender.value = saved.gender || "female";
   ui.maritalStatus.value = saved.maritalStatus || "unmarried";
   ui.occupation.value = saved.occupation || "student";
+  ui.schoolType.value = saved.schoolType || "govt_school";
   ui.income.value = String(saved.income || "250000");
   ui.category.value = saved.category || "general";
   ui.area.value = saved.area || "rural";
+  updateStudentFieldVisibility();
 }
 
 function syncOptions(selectEl, mapObj) {
@@ -290,6 +305,7 @@ function applyLanguage() {
   ui.lblGender.textContent = base.lblGender;
   ui.lblMarital.textContent = base.lblMarital;
   ui.lblOccupation.textContent = base.lblOccupation;
+  ui.lblSchoolType.textContent = base.lblSchoolType;
   ui.lblIncome.textContent = base.lblIncome;
   ui.lblCategory.textContent = base.lblCategory;
   ui.lblArea.textContent = base.lblArea;
@@ -297,6 +313,7 @@ function applyLanguage() {
   syncOptions(ui.gender, base.genders);
   syncOptions(ui.maritalStatus, base.maritals);
   syncOptions(ui.occupation, base.occupations);
+  syncOptions(ui.schoolType, base.schoolTypes);
   syncOptions(ui.income, base.incomes);
   syncOptions(ui.category, base.categories);
   syncOptions(ui.area, base.areas);
@@ -342,6 +359,9 @@ function checkEligibility(scheme, p) {
 
   if (r.occupations && !r.occupations.includes(p.occupation)) return null;
   if (r.occupations) reasons.push(base.occupations[p.occupation]);
+
+  if (r.schoolTypes && !r.schoolTypes.includes(p.schoolType)) return null;
+  if (r.schoolTypes) reasons.push(base.schoolTypes[p.schoolType]);
 
   if (r.maxIncome && p.income > r.maxIncome) return null;
   if (r.maxIncome) reasons.push(base.incomes[String(p.income)]);
@@ -405,7 +425,8 @@ function renderResults() {
   ui.showAllToggleBtn.textContent = state.showAllMode ? t.btnEligibleOnly : t.btnShowAll;
 
   const prefix = p.name ? `${p.name} • ` : "";
-  ui.profileSummaryLine.textContent = `${prefix}${p.age} • ${base.genders[p.gender]} • ${base.maritals[p.maritalStatus]} • ${base.occupations[p.occupation]} • ${base.incomes[String(p.income)]} • ${base.categories[p.category]} • ${base.areas[p.area]}`;
+  const schoolNote = p.occupation === "student" ? ` (${base.schoolTypes[p.schoolType]})` : "";
+  ui.profileSummaryLine.textContent = `${prefix}${p.age} • ${base.genders[p.gender]} • ${base.maritals[p.maritalStatus]} • ${base.occupations[p.occupation]}${schoolNote} • ${base.incomes[String(p.income)]} • ${base.categories[p.category]} • ${base.areas[p.area]}`;
 
   ui.tabSaved.textContent = `${base.tabSaved} (${state.savedIds.length})`;
 
@@ -440,7 +461,7 @@ function renderResults() {
 
       const reasonsHtml = eligible
         ? `<div class="match-reasons">${reasons
-            .slice(0, 4)
+            .slice(0, 5)
             .map((r) => `<span class="reason-pill">✓ ${esc(r)}</span>`)
             .join("")}</div>`
         : "";
@@ -495,6 +516,7 @@ function openOfficialPortal(url) {
 ui.langEnBtn.addEventListener("click", () => setLang("en"));
 ui.langTaBtn.addEventListener("click", () => setLang("ta"));
 ui.langNavBtn.addEventListener("click", () => setLang(state.lang === "en" ? "ta" : "en"));
+ui.occupation.addEventListener("change", updateStudentFieldVisibility);
 
 [ui.modeSignIn, ui.modeRegister].forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -577,6 +599,7 @@ ui.clearDetailsBtn.addEventListener("click", () => {
   ui.detailsForm.reset();
   ui.profileName.value = "";
   ui.age.value = "";
+  updateStudentFieldVisibility();
   localStorage.removeItem(STORAGE_KEYS.profile);
   toast(T[state.lang].toastReset);
 });
