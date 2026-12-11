@@ -1,10 +1,10 @@
 const STORAGE_KEYS = {
-  users: "schemematch_users_v6",
-  session: "schemematch_session_v6",
-  profile: "schemematch_profile_v6",
-  saved: "schemematch_saved_v6",
-  docs: "schemematch_docs_v6",
-  lang: "schemematch_lang_v6"
+  users: "schemematch_users_v7",
+  session: "schemematch_session_v7",
+  profile: "schemematch_profile_v7",
+  saved: "schemematch_saved_v7",
+  docs: "schemematch_docs_v7",
+  lang: "schemematch_lang_v7"
 };
 
 const T = {
@@ -195,6 +195,7 @@ function esc(str) {
 }
 
 function toast(msg) {
+  if (!ui.toast) return;
   ui.toast.textContent = msg;
   ui.toast.classList.add("show");
   clearTimeout(toast._t);
@@ -202,30 +203,29 @@ function toast(msg) {
 }
 
 function updateStudentFieldVisibility() {
+  if (!ui.schoolTypeGroup || !ui.occupation) return;
   const isStudent = ui.occupation.value === "student";
   ui.schoolTypeGroup.classList.toggle("hidden", !isStudent);
 }
 
 function goScreen(name) {
-  ui.screenAuth.classList.add("hidden");
-  ui.screenDetails.classList.add("hidden");
-  ui.screenResults.classList.add("hidden");
+  [ui.screenAuth, ui.screenDetails, ui.screenResults].forEach((s) => s && s.classList.add("hidden"));
 
   if (name === "auth") {
-    ui.screenAuth.classList.remove("hidden");
-    ui.logoutBtn.classList.add("hidden");
-    ui.userChip.classList.add("hidden");
+    ui.screenAuth && ui.screenAuth.classList.remove("hidden");
+    ui.logoutBtn && ui.logoutBtn.classList.add("hidden");
+    ui.userChip && ui.userChip.classList.add("hidden");
   } else {
-    ui.logoutBtn.classList.remove("hidden");
-    if (state.session) {
+    ui.logoutBtn && ui.logoutBtn.classList.remove("hidden");
+    if (state.session && ui.userChip) {
       ui.userChip.textContent = state.session.name || state.session.id || "Guest";
       ui.userChip.classList.remove("hidden");
     }
     if (name === "details") {
       updateStudentFieldVisibility();
-      ui.screenDetails.classList.remove("hidden");
+      ui.screenDetails && ui.screenDetails.classList.remove("hidden");
     } else if (name === "results") {
-      ui.screenResults.classList.remove("hidden");
+      ui.screenResults && ui.screenResults.classList.remove("hidden");
       renderResults();
     }
   }
@@ -234,15 +234,15 @@ function goScreen(name) {
 
 function getProfile() {
   return {
-    name: ui.profileName.value.trim(),
-    age: Math.max(1, Number(ui.age.value) || 21),
-    gender: ui.gender.value,
-    maritalStatus: ui.maritalStatus.value,
-    occupation: ui.occupation.value,
-    schoolType: ui.schoolType.value,
-    income: Number(ui.income.value),
-    category: ui.category.value,
-    area: ui.area.value
+    name: ui.profileName ? ui.profileName.value.trim() : "",
+    age: ui.age ? Math.max(1, Number(ui.age.value) || 21) : 21,
+    gender: ui.gender ? ui.gender.value : "female",
+    maritalStatus: ui.maritalStatus ? ui.maritalStatus.value : "unmarried",
+    occupation: ui.occupation ? ui.occupation.value : "student",
+    schoolType: ui.schoolType ? ui.schoolType.value : "govt_school",
+    income: ui.income ? Number(ui.income.value) : 250000,
+    category: ui.category ? ui.category.value : "general",
+    area: ui.area ? ui.area.value : "rural"
   };
 }
 
@@ -252,63 +252,64 @@ function loadProfile() {
     updateStudentFieldVisibility();
     return;
   }
-  ui.profileName.value = saved.name || "";
-  ui.age.value = saved.age || "";
-  ui.gender.value = saved.gender || "female";
-  ui.maritalStatus.value = saved.maritalStatus || "unmarried";
-  ui.occupation.value = saved.occupation || "student";
-  ui.schoolType.value = saved.schoolType || "govt_school";
-  ui.income.value = String(saved.income || "250000");
-  ui.category.value = saved.category || "general";
-  ui.area.value = saved.area || "rural";
+  if (ui.profileName) ui.profileName.value = saved.name || "";
+  if (ui.age) ui.age.value = saved.age || "";
+  if (ui.gender) ui.gender.value = saved.gender || "female";
+  if (ui.maritalStatus) ui.maritalStatus.value = saved.maritalStatus || "unmarried";
+  if (ui.occupation) ui.occupation.value = saved.occupation || "student";
+  if (ui.schoolType) ui.schoolType.value = saved.schoolType || "govt_school";
+  if (ui.income) ui.income.value = String(saved.income || "250000");
+  if (ui.category) ui.category.value = saved.category || "general";
+  if (ui.area) ui.area.value = saved.area || "rural";
   updateStudentFieldVisibility();
 }
 
 function syncOptions(selectEl, mapObj) {
+  if (!selectEl || !mapObj) return;
   Array.from(selectEl.options).forEach((opt) => {
     if (mapObj[opt.value]) opt.textContent = mapObj[opt.value];
   });
 }
 
 function applyLanguage() {
-  const t = T[state.lang];
-  const base = UI_TEXT[state.lang];
+  const t = T[state.lang] || T.en;
+  const base = (typeof UI_TEXT !== "undefined" && UI_TEXT[state.lang]) || UI_TEXT.en;
   document.documentElement.lang = state.lang;
 
-  ui.langEnBtn.classList.toggle("active", state.lang === "en");
-  ui.langTaBtn.classList.toggle("active", state.lang === "ta");
-  ui.langNavBtn.textContent = t.langToggle;
-  ui.logoutBtn.textContent = t.logout;
+  if (ui.langEnBtn) ui.langEnBtn.classList.toggle("active", state.lang === "en");
+  if (ui.langTaBtn) ui.langTaBtn.classList.toggle("active", state.lang === "ta");
+  if (ui.langNavBtn) ui.langNavBtn.textContent = t.langToggle;
+  if (ui.logoutBtn) ui.logoutBtn.textContent = t.logout;
 
-  ui.authHeading.textContent = t.authHeading;
-  ui.authSub.textContent = t.authSub;
-  ui.modeSignIn.textContent = t.modeSignIn;
-  ui.modeRegister.textContent = t.modeRegister;
-  ui.lblAuthName.textContent = t.lblAuthName;
-  ui.authName.placeholder = t.phAuthName;
-  ui.lblAuthId.textContent = t.lblAuthId;
-  ui.authId.placeholder = t.phAuthId;
-  ui.lblAuthPass.textContent = t.lblAuthPass;
-  ui.authPass.placeholder = t.phAuthPass;
-  ui.authSubmitBtn.textContent = state.authMode === "register" ? t.btnRegister : t.btnSignIn;
-  ui.orText.textContent = t.orText;
-  ui.guestBtn.textContent = t.btnGuest;
+  if (ui.authHeading) ui.authHeading.textContent = t.authHeading;
+  if (ui.authSub) ui.authSub.textContent = t.authSub;
+  if (ui.modeSignIn) ui.modeSignIn.textContent = t.modeSignIn;
+  if (ui.modeRegister) ui.modeRegister.textContent = t.modeRegister;
+  if (ui.lblAuthName) ui.lblAuthName.textContent = t.lblAuthName;
+  if (ui.authName) ui.authName.placeholder = t.phAuthName;
+  if (ui.lblAuthId) ui.lblAuthId.textContent = t.lblAuthId;
+  if (ui.authId) ui.authId.placeholder = t.phAuthId;
+  if (ui.lblAuthPass) ui.lblAuthPass.textContent = t.lblAuthPass;
+  if (ui.authPass) ui.authPass.placeholder = t.phAuthPass;
+  if (ui.authSubmitBtn) ui.authSubmitBtn.textContent = state.authMode === "register" ? t.btnRegister : t.btnSignIn;
+  if (ui.orText) ui.orText.textContent = t.orText;
+  if (ui.guestBtn) ui.guestBtn.textContent = t.btnGuest;
 
-  ui.detailsHeading.textContent = t.detailsHeading;
-  ui.detailsSub.textContent = t.detailsSub;
-  ui.clearDetailsBtn.textContent = t.btnReset;
-  ui.findBtn.textContent = t.btnFind;
+  if (ui.detailsHeading) ui.detailsHeading.textContent = t.detailsHeading;
+  if (ui.detailsSub) ui.detailsSub.textContent = t.detailsSub;
+  if (ui.clearDetailsBtn) ui.clearDetailsBtn.textContent = t.btnReset;
+  if (ui.findBtn) ui.findBtn.textContent = t.btnFind;
 
-  ui.lblName.textContent = base.lblName;
-  ui.profileName.placeholder = base.namePlaceholder;
-  ui.lblAge.textContent = base.lblAge;
-  ui.lblGender.textContent = base.lblGender;
-  ui.lblMarital.textContent = base.lblMarital;
-  ui.lblOccupation.textContent = base.lblOccupation;
-  ui.lblSchoolType.textContent = base.lblSchoolType;
-  ui.lblIncome.textContent = base.lblIncome;
-  ui.lblCategory.textContent = base.lblCategory;
-  ui.lblArea.textContent = base.lblArea;
+  if (ui.lblName) ui.lblName.textContent = base.lblName;
+  if (ui.profileName) ui.profileName.placeholder = base.namePlaceholder;
+  if (ui.lblAge) ui.lblAge.textContent = base.lblAge;
+  if (ui.lblGender) ui.lblGender.textContent = base.lblGender;
+  if (ui.lblMarital) ui.lblMarital.textContent = base.lblMarital;
+  if (ui.lblOccupation) ui.lblOccupation.textContent = base.lblOccupation;
+  if (ui.lblSchoolType && base.lblSchoolType) ui.lblSchoolType.textContent = base.lblSchoolType;
+  if (ui.lblIncome) ui.lblIncome.textContent = base.lblIncome;
+  if (ui.lblCategory) ui.lblCategory.textContent = base.lblCategory;
+  if (ui.lblArea) ui.lblArea.textContent = base.lblArea;
 
   syncOptions(ui.gender, base.genders);
   syncOptions(ui.maritalStatus, base.maritals);
@@ -318,33 +319,33 @@ function applyLanguage() {
   syncOptions(ui.category, base.categories);
   syncOptions(ui.area, base.areas);
 
-  ui.resultsTitle.textContent = state.showAllMode ? t.allResultsTitle : t.resultsTitle;
-  ui.showAllToggleBtn.textContent = state.showAllMode ? t.btnEligibleOnly : t.btnShowAll;
-  ui.editDetailsBtn.textContent = t.btnEdit;
-  ui.copySummaryBtn.textContent = t.btnCopy;
+  if (ui.resultsTitle) ui.resultsTitle.textContent = state.showAllMode ? t.allResultsTitle : t.resultsTitle;
+  if (ui.showAllToggleBtn) ui.showAllToggleBtn.textContent = state.showAllMode ? t.btnEligibleOnly : t.btnShowAll;
+  if (ui.editDetailsBtn) ui.editDetailsBtn.textContent = t.btnEdit;
+  if (ui.copySummaryBtn) ui.copySummaryBtn.textContent = t.btnCopy;
 
-  ui.tabAll.textContent = base.tabAll;
-  ui.tabStudent.textContent = base.tabStudent;
-  ui.tabWomen.textContent = base.tabWomen;
-  ui.tabFarmer.textContent = base.tabFarmer;
-  ui.tabEmployee.textContent = base.tabEmployee;
-  ui.tabSenior.textContent = base.tabSenior;
-  ui.tabSaved.textContent = `${base.tabSaved} (${state.savedIds.length})`;
-  ui.searchInput.placeholder = base.searchPlaceholder;
+  if (ui.tabAll) ui.tabAll.textContent = base.tabAll;
+  if (ui.tabStudent) ui.tabStudent.textContent = base.tabStudent;
+  if (ui.tabWomen) ui.tabWomen.textContent = base.tabWomen;
+  if (ui.tabFarmer) ui.tabFarmer.textContent = base.tabFarmer;
+  if (ui.tabEmployee) ui.tabEmployee.textContent = base.tabEmployee;
+  if (ui.tabSenior) ui.tabSenior.textContent = base.tabSenior;
+  if (ui.tabSaved) ui.tabSaved.textContent = `${base.tabSaved} (${state.savedIds.length})`;
+  if (ui.searchInput) ui.searchInput.placeholder = base.searchPlaceholder;
 }
 
 function setLang(newLang) {
   state.lang = newLang;
   localStorage.setItem(STORAGE_KEYS.lang, state.lang);
   applyLanguage();
-  if (!ui.screenResults.classList.contains("hidden")) {
+  if (ui.screenResults && !ui.screenResults.classList.contains("hidden")) {
     renderResults();
   }
 }
 
 function checkEligibility(scheme, p) {
-  const r = scheme.rules;
-  const base = UI_TEXT[state.lang];
+  const r = scheme.rules || {};
+  const base = (typeof UI_TEXT !== "undefined" && UI_TEXT[state.lang]) || UI_TEXT.en;
   const reasons = [];
 
   if (r.minAge && p.age < r.minAge) return null;
@@ -361,7 +362,7 @@ function checkEligibility(scheme, p) {
   if (r.occupations) reasons.push(base.occupations[p.occupation]);
 
   if (r.schoolTypes && !r.schoolTypes.includes(p.schoolType)) return null;
-  if (r.schoolTypes) reasons.push(base.schoolTypes[p.schoolType]);
+  if (r.schoolTypes && base.schoolTypes) reasons.push(base.schoolTypes[p.schoolType]);
 
   if (r.maxIncome && p.income > r.maxIncome) return null;
   if (r.maxIncome) reasons.push(base.incomes[String(p.income)]);
@@ -375,6 +376,7 @@ function checkEligibility(scheme, p) {
 }
 
 function getDisplaySchemes() {
+  if (typeof SCHEMES_DATA === "undefined") return [];
   const p = getProfile();
   const q = state.search.trim().toLowerCase();
 
@@ -415,25 +417,30 @@ function getDisplaySchemes() {
 }
 
 function renderResults() {
-  const t = T[state.lang];
-  const base = UI_TEXT[state.lang];
+  if (!ui.schemesList) return;
+  const t = T[state.lang] || T.en;
+  const base = (typeof UI_TEXT !== "undefined" && UI_TEXT[state.lang]) || UI_TEXT.en;
   const p = getProfile();
 
-  ui.categoryTabs.classList.toggle("hidden", !state.showAllMode);
-  ui.showAllToggleBtn.classList.toggle("active-mode", state.showAllMode);
-  ui.resultsTitle.textContent = state.showAllMode ? t.allResultsTitle : t.resultsTitle;
-  ui.showAllToggleBtn.textContent = state.showAllMode ? t.btnEligibleOnly : t.btnShowAll;
+  if (ui.categoryTabs) ui.categoryTabs.classList.toggle("hidden", !state.showAllMode);
+  if (ui.showAllToggleBtn) ui.showAllToggleBtn.classList.toggle("active-mode", state.showAllMode);
+  if (ui.resultsTitle) ui.resultsTitle.textContent = state.showAllMode ? t.allResultsTitle : t.resultsTitle;
+  if (ui.showAllToggleBtn) ui.showAllToggleBtn.textContent = state.showAllMode ? t.btnEligibleOnly : t.btnShowAll;
 
   const prefix = p.name ? `${p.name} • ` : "";
-  const schoolNote = p.occupation === "student" ? ` (${base.schoolTypes[p.schoolType]})` : "";
-  ui.profileSummaryLine.textContent = `${prefix}${p.age} • ${base.genders[p.gender]} • ${base.maritals[p.maritalStatus]} • ${base.occupations[p.occupation]}${schoolNote} • ${base.incomes[String(p.income)]} • ${base.categories[p.category]} • ${base.areas[p.area]}`;
+  const schoolNote = p.occupation === "student" && base.schoolTypes ? ` (${base.schoolTypes[p.schoolType]})` : "";
+  if (ui.profileSummaryLine) {
+    ui.profileSummaryLine.textContent = `${prefix}${p.age} • ${base.genders[p.gender]} • ${base.maritals[p.maritalStatus]} • ${base.occupations[p.occupation]}${schoolNote} • ${base.incomes[String(p.income)]} • ${base.categories[p.category]} • ${base.areas[p.area]}`;
+  }
 
-  ui.tabSaved.textContent = `${base.tabSaved} (${state.savedIds.length})`;
+  if (ui.tabSaved) ui.tabSaved.textContent = `${base.tabSaved} (${state.savedIds.length})`;
 
   const items = getDisplaySchemes();
-  ui.resultsCount.textContent = state.showAllMode
-    ? `${t.allCountPrefix} ${items.length} ${t.allCountSuffix}`.trim()
-    : `${t.eligibleCountPrefix} ${items.length} ${t.eligibleCountSuffix}`.trim();
+  if (ui.resultsCount) {
+    ui.resultsCount.textContent = state.showAllMode
+      ? `${t.allCountPrefix} ${items.length} ${t.allCountSuffix}`.trim()
+      : `${t.eligibleCountPrefix} ${items.length} ${t.eligibleCountSuffix}`.trim();
+  }
 
   if (items.length === 0) {
     ui.schemesList.innerHTML = `<div class="empty-box">${esc(t.emptyMsg)}</div>`;
@@ -443,7 +450,7 @@ function renderResults() {
   ui.schemesList.innerHTML = items
     .map(({ scheme, eligible, reasons }) => {
       const isSaved = state.savedIds.includes(scheme.id);
-      const docs = scheme.docs[state.lang];
+      const docs = scheme.docs[state.lang] || scheme.docs.en;
       const doneList = state.checkedDocs[scheme.id] || [];
       const doneCount = docs.filter((_, i) => doneList.includes(i)).length;
 
@@ -471,16 +478,16 @@ function renderResults() {
           <div class="eligibility-banner ${eligible ? "banner-eligible" : "banner-other"}">
             <span>${esc(eligible ? t.eligibleBanner : t.otherBanner)}</span>
             <div class="banner-right">
-              <span class="gov-source">${esc(scheme.gov[state.lang])}</span>
+              <span class="gov-source">${esc(scheme.gov[state.lang] || scheme.gov.en)}</span>
               <button type="button" class="save-btn ${isSaved ? "active" : ""}" data-saveid="${esc(scheme.id)}">
                 ${esc(isSaved ? t.savedBtn : t.saveBtn)}
               </button>
             </div>
           </div>
 
-          <h2>${esc(scheme.title[state.lang])}</h2>
-          <div class="benefit-line">${esc(scheme.benefit[state.lang])}</div>
-          <p>${esc(scheme.desc[state.lang])}</p>
+          <h2>${esc(scheme.title[state.lang] || scheme.title.en)}</h2>
+          <div class="benefit-line">${esc(scheme.benefit[state.lang] || scheme.benefit.en)}</div>
+          <p>${esc(scheme.desc[state.lang] || scheme.desc.en)}</p>
           ${reasonsHtml}
 
           <div class="doc-section">
@@ -505,7 +512,7 @@ function renderResults() {
 
 function openOfficialPortal(url) {
   if (!url) return;
-  toast(`${T[state.lang].toastOpening} ${url}`);
+  toast(`${(T[state.lang] || T.en).toastOpening} ${url}`);
   const win = window.open(url, "_blank", "noopener");
   if (!win || win.closed || typeof win.closed === "undefined") {
     window.location.href = url;
@@ -513,162 +520,187 @@ function openOfficialPortal(url) {
 }
 
 // Events
-ui.langEnBtn.addEventListener("click", () => setLang("en"));
-ui.langTaBtn.addEventListener("click", () => setLang("ta"));
-ui.langNavBtn.addEventListener("click", () => setLang(state.lang === "en" ? "ta" : "en"));
-ui.occupation.addEventListener("change", updateStudentFieldVisibility);
+if (ui.langEnBtn) ui.langEnBtn.addEventListener("click", () => setLang("en"));
+if (ui.langTaBtn) ui.langTaBtn.addEventListener("click", () => setLang("ta"));
+if (ui.langNavBtn) ui.langNavBtn.addEventListener("click", () => setLang(state.lang === "en" ? "ta" : "en"));
+if (ui.occupation) ui.occupation.addEventListener("change", updateStudentFieldVisibility);
 
 [ui.modeSignIn, ui.modeRegister].forEach((btn) => {
+  if (!btn) return;
   btn.addEventListener("click", () => {
-    ui.modeSignIn.classList.remove("active");
-    ui.modeRegister.classList.remove("active");
+    ui.modeSignIn && ui.modeSignIn.classList.remove("active");
+    ui.modeRegister && ui.modeRegister.classList.remove("active");
     btn.classList.add("active");
     state.authMode = btn.dataset.mode;
-    ui.nameGroup.classList.toggle("hidden", state.authMode !== "register");
-    ui.authError.classList.add("hidden");
+    if (ui.nameGroup) ui.nameGroup.classList.toggle("hidden", state.authMode !== "register");
+    if (ui.authError) ui.authError.classList.add("hidden");
     applyLanguage();
   });
 });
 
-ui.authForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const t = T[state.lang];
-  const idVal = ui.authId.value.trim();
-  const passVal = ui.authPass.value.trim();
-  const nameVal = ui.authName.value.trim();
+if (ui.authForm) {
+  ui.authForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const t = T[state.lang] || T.en;
+    const idVal = ui.authId ? ui.authId.value.trim() : "";
+    const passVal = ui.authPass ? ui.authPass.value.trim() : "";
+    const nameVal = ui.authName ? ui.authName.value.trim() : "";
 
-  if (!idVal || passVal.length < 4 || (state.authMode === "register" && !nameVal)) {
-    ui.authError.textContent = t.errFill;
-    ui.authError.classList.remove("hidden");
-    return;
-  }
-
-  if (state.authMode === "register") {
-    const newUser = { name: nameVal, id: idVal, pass: passVal };
-    state.users = state.users.filter((u) => u.id !== idVal).concat(newUser);
-    localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(state.users));
-    state.session = { name: nameVal, id: idVal };
-    localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(state.session));
-    ui.authError.classList.add("hidden");
-    toast(`${t.toastWelcome} ${nameVal}`);
-    goScreen("details");
-  } else {
-    const user = state.users.find((u) => u.id === idVal && u.pass === passVal);
-    if (!user) {
-      ui.authError.textContent = t.errLogin;
-      ui.authError.classList.remove("hidden");
+    if (!idVal || passVal.length < 4 || (state.authMode === "register" && !nameVal)) {
+      if (ui.authError) {
+        ui.authError.textContent = t.errFill;
+        ui.authError.classList.remove("hidden");
+      }
       return;
     }
-    state.session = { name: user.name, id: user.id };
+
+    if (state.authMode === "register") {
+      const newUser = { name: nameVal, id: idVal, pass: passVal };
+      state.users = state.users.filter((u) => u.id !== idVal).concat(newUser);
+      localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(state.users));
+      state.session = { name: nameVal, id: idVal };
+      localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(state.session));
+      if (ui.authError) ui.authError.classList.add("hidden");
+      toast(`${t.toastWelcome} ${nameVal}`);
+      goScreen("details");
+    } else {
+      const user = state.users.find((u) => u.id === idVal && u.pass === passVal);
+      if (!user) {
+        if (ui.authError) {
+          ui.authError.textContent = t.errLogin;
+          ui.authError.classList.remove("hidden");
+        }
+        return;
+      }
+      state.session = { name: user.name, id: user.id };
+      localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(state.session));
+      if (ui.authError) ui.authError.classList.add("hidden");
+      toast(`${t.toastWelcome} ${user.name}`);
+      goScreen("details");
+    }
+  });
+}
+
+if (ui.guestBtn) {
+  ui.guestBtn.addEventListener("click", () => {
+    state.session = { name: "Guest", id: "guest" };
     localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(state.session));
-    ui.authError.classList.add("hidden");
-    toast(`${t.toastWelcome} ${user.name}`);
+    if (ui.authError) ui.authError.classList.add("hidden");
+    toast((T[state.lang] || T.en).toastGuest);
     goScreen("details");
-  }
-});
+  });
+}
 
-ui.guestBtn.addEventListener("click", () => {
-  state.session = { name: "Guest", id: "guest" };
-  localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(state.session));
-  ui.authError.classList.add("hidden");
-  toast(T[state.lang].toastGuest);
-  goScreen("details");
-});
+if (ui.logoutBtn) {
+  ui.logoutBtn.addEventListener("click", () => {
+    state.session = null;
+    localStorage.removeItem(STORAGE_KEYS.session);
+    goScreen("auth");
+  });
+}
 
-ui.logoutBtn.addEventListener("click", () => {
-  state.session = null;
-  localStorage.removeItem(STORAGE_KEYS.session);
-  goScreen("auth");
-});
+if (ui.detailsForm) {
+  ui.detailsForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const p = getProfile();
+    if (!p.name && state.session && state.session.name !== "Guest") {
+      p.name = state.session.name;
+    }
+    localStorage.setItem(STORAGE_KEYS.profile, JSON.stringify(p));
+    state.showAllMode = false;
+    state.activeTab = "all";
+    document.querySelectorAll(".pill").forEach((pill) => pill.classList.remove("active"));
+    if (ui.tabAll) ui.tabAll.classList.add("active");
+    goScreen("results");
+  });
+}
 
-ui.detailsForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const p = getProfile();
-  if (!p.name && state.session && state.session.name !== "Guest") {
-    p.name = state.session.name;
-  }
-  localStorage.setItem(STORAGE_KEYS.profile, JSON.stringify(p));
-  state.showAllMode = false;
-  state.activeTab = "all";
-  document.querySelectorAll(".pill").forEach((pill) => pill.classList.remove("active"));
-  ui.tabAll.classList.add("active");
-  goScreen("results");
-});
+if (ui.clearDetailsBtn) {
+  ui.clearDetailsBtn.addEventListener("click", () => {
+    if (ui.detailsForm) ui.detailsForm.reset();
+    if (ui.profileName) ui.profileName.value = "";
+    if (ui.age) ui.age.value = "";
+    updateStudentFieldVisibility();
+    localStorage.removeItem(STORAGE_KEYS.profile);
+    toast((T[state.lang] || T.en).toastReset);
+  });
+}
 
-ui.clearDetailsBtn.addEventListener("click", () => {
-  ui.detailsForm.reset();
-  ui.profileName.value = "";
-  ui.age.value = "";
-  updateStudentFieldVisibility();
-  localStorage.removeItem(STORAGE_KEYS.profile);
-  toast(T[state.lang].toastReset);
-});
+if (ui.editDetailsBtn) ui.editDetailsBtn.addEventListener("click", () => goScreen("details"));
 
-ui.editDetailsBtn.addEventListener("click", () => goScreen("details"));
+if (ui.showAllToggleBtn) {
+  ui.showAllToggleBtn.addEventListener("click", () => {
+    state.showAllMode = !state.showAllMode;
+    state.activeTab = "all";
+    document.querySelectorAll(".pill").forEach((pill) => pill.classList.remove("active"));
+    if (ui.tabAll) ui.tabAll.classList.add("active");
+    renderResults();
+  });
+}
 
-ui.showAllToggleBtn.addEventListener("click", () => {
-  state.showAllMode = !state.showAllMode;
-  state.activeTab = "all";
-  document.querySelectorAll(".pill").forEach((pill) => pill.classList.remove("active"));
-  ui.tabAll.classList.add("active");
-  renderResults();
-});
+if (ui.categoryTabs) {
+  ui.categoryTabs.addEventListener("click", (e) => {
+    const pill = e.target.closest(".pill");
+    if (!pill) return;
+    document.querySelectorAll(".pill").forEach((elItem) => elItem.classList.remove("active"));
+    pill.classList.add("active");
+    state.activeTab = pill.dataset.tab;
+    renderResults();
+  });
+}
 
-ui.categoryTabs.addEventListener("click", (e) => {
-  const pill = e.target.closest(".pill");
-  if (!pill) return;
-  document.querySelectorAll(".pill").forEach((elItem) => elItem.classList.remove("active"));
-  pill.classList.add("active");
-  state.activeTab = pill.dataset.tab;
-  renderResults();
-});
+if (ui.searchInput) {
+  ui.searchInput.addEventListener("input", (e) => {
+    state.search = e.target.value;
+    renderResults();
+  });
+}
 
-ui.searchInput.addEventListener("input", (e) => {
-  state.search = e.target.value;
-  renderResults();
-});
+if (ui.schemesList) {
+  ui.schemesList.addEventListener("click", (e) => {
+    const applyBtn = e.target.closest("[data-apply-url]");
+    if (applyBtn) {
+      openOfficialPortal(applyBtn.dataset.applyUrl);
+      return;
+    }
 
-ui.schemesList.addEventListener("click", (e) => {
-  const applyBtn = e.target.closest("[data-apply-url]");
-  if (applyBtn) {
-    openOfficialPortal(applyBtn.dataset.applyUrl);
-    return;
-  }
+    const btn = e.target.closest("[data-saveid]");
+    if (!btn) return;
+    const id = btn.dataset.saveid;
+    state.savedIds = state.savedIds.includes(id)
+      ? state.savedIds.filter((x) => x !== id)
+      : state.savedIds.concat(id);
+    localStorage.setItem(STORAGE_KEYS.saved, JSON.stringify(state.savedIds));
+    renderResults();
+  });
 
-  const btn = e.target.closest("[data-saveid]");
-  if (!btn) return;
-  const id = btn.dataset.saveid;
-  state.savedIds = state.savedIds.includes(id)
-    ? state.savedIds.filter((x) => x !== id)
-    : state.savedIds.concat(id);
-  localStorage.setItem(STORAGE_KEYS.saved, JSON.stringify(state.savedIds));
-  renderResults();
-});
+  ui.schemesList.addEventListener("change", (e) => {
+    const box = e.target.closest("input[type='checkbox'][data-sid]");
+    if (!box) return;
+    const sid = box.dataset.sid;
+    const didx = Number(box.dataset.didx);
+    const set = new Set(state.checkedDocs[sid] || []);
+    if (box.checked) set.add(didx);
+    else set.delete(didx);
+    state.checkedDocs[sid] = Array.from(set);
+    localStorage.setItem(STORAGE_KEYS.docs, JSON.stringify(state.checkedDocs));
+    renderResults();
+  });
+}
 
-ui.schemesList.addEventListener("change", (e) => {
-  const box = e.target.closest("input[type='checkbox'][data-sid]");
-  if (!box) return;
-  const sid = box.dataset.sid;
-  const didx = Number(box.dataset.didx);
-  const set = new Set(state.checkedDocs[sid] || []);
-  if (box.checked) set.add(didx);
-  else set.delete(didx);
-  state.checkedDocs[sid] = Array.from(set);
-  localStorage.setItem(STORAGE_KEYS.docs, JSON.stringify(state.checkedDocs));
-  renderResults();
-});
-
-ui.copySummaryBtn.addEventListener("click", async () => {
-  const matches = getDisplaySchemes();
-  const lines = matches.map(
-    ({ scheme }, i) =>
-      `${i + 1}. ${scheme.title[state.lang]}\n   ${scheme.benefit[state.lang]}\n   ${scheme.applyUrl}`
-  );
-  try {
-    await navigator.clipboard.writeText(lines.join("\n\n"));
-  } catch (_) {}
-  toast(T[state.lang].toastCopied);
-});
+if (ui.copySummaryBtn) {
+  ui.copySummaryBtn.addEventListener("click", async () => {
+    const matches = getDisplaySchemes();
+    const lines = matches.map(
+      ({ scheme }, i) =>
+        `${i + 1}. ${scheme.title[state.lang] || scheme.title.en}\n   ${scheme.benefit[state.lang] || scheme.benefit.en}\n   ${scheme.applyUrl}`
+    );
+    try {
+      await navigator.clipboard.writeText(lines.join("\n\n"));
+    } catch (_) {}
+    toast((T[state.lang] || T.en).toastCopied);
+  });
+}
 
 // Start
 loadProfile();
