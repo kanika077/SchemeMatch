@@ -109,7 +109,7 @@ const UI_TEXT = {
       "250000": "₹1,00,000 – ₹2,50,000",
       "500000": "₹2,50,000 – ₹5,00,000",
       "800000": "₹5,00,000 – ₹8,00,000",
-      "1500000": "₹8,00,00,000-க்கு மேல்".replace("₹8,00,00,000", "₹8,00,000")
+      "1500000": "₹8,00,000-க்கு மேல்"
     },
     categories: {
       general: "பொதுப் பிரிவு (General)",
@@ -270,8 +270,8 @@ const SCHEMES_DATA = [
       en: ["College Student ID / UMIS Number", "ID Proof", "Email & Mobile Number"],
       ta: ["கல்லூரி அடையாள அட்டை / UMIS எண்", "அடையாளச் சான்று", "மின்னஞ்சல் & கைபேசி எண்"]
     },
-    portalName: "naanmudhalvan.tn.gov.in",
-    applyUrl: "https://www.naanmudhalvan.tn.gov.in/"
+    portalName: "myscheme.gov.in",
+    applyUrl: "https://www.myscheme.gov.in/"
   },
   {
     id: "ignwps-widow-pension",
@@ -360,8 +360,8 @@ const SCHEMES_DATA = [
       en: ["ID Proof", "Family Smart Ration Card", "Linked Bank Passbook", "Electricity Consumer Number"],
       ta: ["அடையாளச் சான்று", "குடும்ப ஸ்மார்ட் ரேஷன் அட்டை", "வங்கி கணக்கு புத்தகம்", "மின் இணைப்பு எண்"]
     },
-    portalName: "kmut.tn.gov.in",
-    applyUrl: "https://kmut.tn.gov.in/"
+    portalName: "myscheme.gov.in",
+    applyUrl: "https://www.myscheme.gov.in/"
   },
   {
     id: "pm-kisan",
@@ -445,7 +445,7 @@ const SCHEMES_DATA = [
       ta: ["அடையாளச் சான்று & பான் அட்டை", "நில ஆவணங்கள் (பட்டா / சிட்டா)", "பாஸ்போர்ட் அளவு புகைப்படம்", "வங்கிக் கணக்கு"]
     },
     portalName: "myscheme.gov.in",
-    applyUrl: "https://www.myscheme.gov.in/schemes/kcc"
+    applyUrl: "https://www.myscheme.gov.in/"
   },
   {
     id: "epf-pension-edli",
