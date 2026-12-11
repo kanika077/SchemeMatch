@@ -1,10 +1,10 @@
 const STORAGE_KEYS = {
-  users: "schemematch_users_v7",
-  session: "schemematch_session_v7",
-  profile: "schemematch_profile_v7",
-  saved: "schemematch_saved_v7",
-  docs: "schemematch_docs_v7",
-  lang: "schemematch_lang_v7"
+  users: "schemematch_users_v8",
+  session: "schemematch_session_v8",
+  profile: "schemematch_profile_v8",
+  saved: "schemematch_saved_v8",
+  docs: "schemematch_docs_v8",
+  lang: "schemematch_lang_v8"
 };
 
 const T = {
