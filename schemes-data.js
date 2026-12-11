@@ -6,6 +6,7 @@ const UI_TEXT = {
     lblGender: "Gender",
     lblMarital: "Marital Status",
     lblOccupation: "Occupation / Role",
+    lblSchoolType: "School Background (Class 6–12)",
     lblIncome: "Annual Family Income",
     lblCategory: "Social Category",
     lblArea: "Area",
@@ -37,6 +38,10 @@ const UI_TEXT = {
       homemaker: "Homemaker",
       senior: "Senior Citizen / Retired"
     },
+    schoolTypes: {
+      govt_school: "Govt / Govt-Aided School",
+      private_school: "Private School"
+    },
     incomes: {
       "100000": "Below ₹1,00,000",
       "250000": "₹1,00,000 – ₹2,50,000",
@@ -63,6 +68,7 @@ const UI_TEXT = {
     lblGender: "பாலினம்",
     lblMarital: "திருமண நிலை",
     lblOccupation: "தொழில் / நிலை",
+    lblSchoolType: "பள்ளிப் படிப்பு (6–12 வகுப்பு)",
     lblIncome: "குடும்ப ஆண்டு வருமானம்",
     lblCategory: "சமூகப் பிரிவு",
     lblArea: "பகுதி",
@@ -93,6 +99,10 @@ const UI_TEXT = {
       unemployed: "வேலை தேடுபவர்",
       homemaker: "இல்லத்தரசி",
       senior: "மூத்த குடிமகன் / ஓய்வூதியர்"
+    },
+    schoolTypes: {
+      govt_school: "அரசு / அரசு உதவிபெறும் பள்ளி",
+      private_school: "தனியார் பள்ளி"
     },
     incomes: {
       "100000": "₹1,00,000-க்கு கீழ்",
@@ -129,8 +139,8 @@ const SCHEMES_DATA = [
       ta: "கல்விக் கட்டணம் + ஆண்டுக்கு ₹3,000 முதல் ₹12,000 வரை உதவித்தொகை"
     },
     desc: {
-      en: "Financial support for college, diploma, and degree students from eligible categories to complete higher education.",
-      ta: "கல்லூரி மற்றும் பட்டயப் படிப்பு பயிலும் மாணவர்கள் உயர்கல்வியைத் தொடர வழங்கப்படும் நிதியுதவி."
+      en: "Available for both Govt & Private school/college students from eligible categories.",
+      ta: "அரசு மற்றும் தனியார் பள்ளி/கல்லூரி மாணவர்கள் இருவருக்கும் பொருந்தும்."
     },
     rules: {
       minAge: 16,
@@ -159,8 +169,8 @@ const SCHEMES_DATA = [
       ta: "இளங்கலைக்கு ஆண்டுக்கு ₹12,000 மற்றும் முதுகலை / 4-ம் ஆண்டுக்கு ₹20,000"
     },
     desc: {
-      en: "Merit-cum-means scholarship for regular college and university students across all categories.",
-      ta: "அனைத்துப் பிரிவு கல்லூரி மற்றும் பல்கலைக்கழக மாணவர்களுக்கான கல்வி உதவித்தொகை."
+      en: "Merit-cum-means scholarship for regular college students from both Govt and Private schools.",
+      ta: "அரசு மற்றும் தனியார் பள்ளிகளில் படித்த கல்லூரி மாணவர்களுக்கான கல்வி உதவித்தொகை."
     },
     rules: {
       minAge: 17,
@@ -188,21 +198,22 @@ const SCHEMES_DATA = [
       ta: "பட்டப்படிப்பு முடியும் வரை மாதம் ₹1,000 நேரடியாக வங்கிக் கணக்கில்"
     },
     desc: {
-      en: "Monthly financial assistance for girl students pursuing higher education after studying Classes 6–12 in government/aided schools.",
-      ta: "6 முதல் 12-ம் வகுப்பு வரை அரசுப் பள்ளியில் படித்து உயர்கல்வி பயிலும் மாணவிகளுக்கு மாதாந்திர நிதியுதவி."
+      en: "Strictly for girl students who studied Classes 6–12 in Government or Govt-Aided schools.",
+      ta: "6 முதல் 12-ம் வகுப்பு வரை அரசு அல்லது அரசு உதவிபெறும் பள்ளிகளில் படித்த மாணவிகளுக்கு மட்டுமே."
     },
     rules: {
       minAge: 17,
       maxAge: 28,
       genders: ["female"],
-      occupations: ["student"]
+      occupations: ["student"],
+      schoolTypes: ["govt_school"]
     },
     docs: {
       en: ["ID Proof", "EMIS Number / School Transfer Certificate", "College ID / Bonafide", "Linked Bank Account"],
       ta: ["அடையாளச் சான்று", "EMIS எண் / பள்ளி மாற்றுச் சான்றிதழ்", "கல்லூரி அடையாள அட்டை", "இணைக்கப்பட்ட வங்கிக் கணக்கு"]
     },
-    portalName: "pudhumaipenn.tn.gov.in",
-    applyUrl: "https://www.pudhumaipenn.tn.gov.in/"
+    portalName: "tnsocialwelfare.tn.gov.in",
+    applyUrl: "https://tnsocialwelfare.tn.gov.in/en/pudhumai-penn-scheme"
   },
   {
     id: "tamizh-pudhalvan",
@@ -217,14 +228,15 @@ const SCHEMES_DATA = [
       ta: "கல்லூரி மாணவர்களுக்குப் புத்தகம் மற்றும் கல்வித் தேவைகளுக்கு மாதம் ₹1,000"
     },
     desc: {
-      en: "Monthly educational grant for male students enrolled in undergraduate, diploma, or ITI courses.",
-      ta: "இளங்கலை, பாலிடெக்னிக் மற்றும் ஐடிஐ பயிலும் மாணவர்களுக்கு வழங்கப்படும் மாதாந்திர கல்வி உதவித்தொகை."
+      en: "Strictly for male students who studied Classes 6–12 in Government or Govt-Aided schools.",
+      ta: "6 முதல் 12-ம் வகுப்பு வரை அரசு அல்லது அரசு உதவிபெறும் பள்ளிகளில் படித்த மாணவர்களுக்கு மட்டுமே."
     },
     rules: {
       minAge: 17,
       maxAge: 28,
       genders: ["male"],
-      occupations: ["student"]
+      occupations: ["student"],
+      schoolTypes: ["govt_school"]
     },
     docs: {
       en: ["ID Proof", "School TC / EMIS ID", "College Bonafide Certificate", "Bank Passbook"],
@@ -246,8 +258,8 @@ const SCHEMES_DATA = [
       ta: "இலவசத் தொழில்நுட்பச் சான்றிதழ் பயிற்சி + இன்டர்ன்ஷிப் & வேலைவாய்ப்பு வழிகாட்டுதல்"
     },
     desc: {
-      en: "Free upskilling courses in coding, cloud, AI, and core engineering for college students.",
-      ta: "கல்லூரி மாணவர்களுக்கான கோடிங், கிளவுட், AI மற்றும் பொறியியல் திறன் மேம்பாட்டுப் பயிற்சிகள்."
+      en: "Free upskilling courses for all college students across Govt and Private institutions.",
+      ta: "அரசு மற்றும் தனியார் கல்லூரி மாணவர்கள் அனைவருக்கும் இலவசத் திறன் மேம்பாட்டுப் பயிற்சிகள்."
     },
     rules: {
       minAge: 17,
